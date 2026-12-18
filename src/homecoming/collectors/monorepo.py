@@ -27,9 +27,14 @@ _VERSION_PART_RE = re.compile(r"\d+|[a-z]+")
 class MonorepoCollector:
     distro = ""
     url = ""
+    # Optional mirror of `url` to fetch from instead: same repository, same objects,
+    # friendlier to the network we fetch on. Web links keep pointing at `url`'s host.
+    mirror = ""
     ref = "HEAD"
 
     def __init__(self, url: str | None = None, ref: str | None = None) -> None:
+        # An explicitly given url (tests point at a local fixture) is the only source.
+        self.mirror = "" if url is not None else self.mirror
         self.url = url or self.url
         self.ref = ref or self.ref
         self._root = Path()
@@ -47,7 +52,9 @@ class MonorepoCollector:
                 wanted.update(self.candidates(name))
             except CollectError:
                 continue
-        self._head = gitutil.sync_shallow(self.url, self._root, self.ref, sparse=sorted(wanted))
+        self._head = gitutil.sync_shallow(
+            self.mirror or self.url, self._root, self.ref, sparse=sorted(wanted)
+        )
 
     def revision(self, ctx: Context, name: str) -> str:
         # The tree id of the package directory changes exactly when something in it does.
@@ -63,6 +70,10 @@ class MonorepoCollector:
 class AlpineCollector(MonorepoCollector):
     distro = "alpine"
     url = "https://gitlab.alpinelinux.org/alpine/aports.git"
+    # gitlab.alpinelinux.org answers HTTP 418 (its anti-bot response) to some cloud IPs —
+    # seen from GitHub runners, where it wiped out every Alpine package. Alpine's own org
+    # mirrors aports on GitHub with identical commits.
+    mirror = "https://github.com/alpinelinux/aports.git"
     web = "https://gitlab.alpinelinux.org/alpine/aports"
 
     def candidates(self, name: str) -> list[str]:

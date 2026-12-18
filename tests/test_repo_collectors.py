@@ -147,6 +147,19 @@ def test_alpine_reads_only_the_wanted_package(ctx, tmp_path, make_repo):
             collector.revision(ctx, missing)
 
 
+def test_alpine_fetches_from_the_mirror_by_default(ctx, tmp_path, make_repo):
+    source = make_repo(
+        tmp_path / "mirror", {"main/zlib/APKBUILD": APKBUILD, "main/zlib/fix.patch": PATCH}
+    )
+    collector = AlpineCollector()
+    assert collector.mirror == "https://github.com/alpinelinux/aports.git"
+    # An explicit url (a local fixture) is fetched from directly, with no mirror.
+    assert AlpineCollector(url=source.as_uri()).mirror == ""
+    collector.mirror = source.as_uri()
+    collector.prepare(ctx, ["zlib"])
+    assert [p.filename for p in collector.collect(ctx, "zlib").patches] == ["fix.patch"]
+
+
 def test_monorepo_revision_changes_only_when_the_package_does(ctx, tmp_path, make_repo):
     source = make_repo(
         tmp_path / "aports",

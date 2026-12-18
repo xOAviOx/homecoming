@@ -74,9 +74,13 @@ daily totals).
 
 ## Alpine (stage 2)
 
-- One monorepo: `https://gitlab.alpinelinux.org/alpine/aports.git`. One fetch per run with a
-  sparse cone over the candidate directories `main/<pkg>`, `community/<pkg>`,
-  `testing/<pkg>` and `--filter=blob:none` — only wanted package directories are downloaded.
+- One monorepo: `https://gitlab.alpinelinux.org/alpine/aports.git`. The checkout is fetched
+  from Alpine's own GitHub mirror, `https://github.com/alpinelinux/aports`, because
+  gitlab.alpinelinux.org answers HTTP 418 (its anti-bot response) to some cloud IPs — seen
+  from GitHub runners, where it wiped out every Alpine package; the mirror serves identical
+  commits and web links stay on gitlab. One fetch per run with a sparse cone over the
+  candidate directories `main/<pkg>`, `community/<pkg>`, `testing/<pkg>` and
+  `--filter=blob:none` — only wanted package directories are downloaded.
 - Revision token: `git rev-parse HEAD:<dir>` (the tree id; changes exactly when the package
   does). Patches: `*.patch`/`*.diff` in the package directory, applied in the order the
   filenames appear in `APKBUILD`'s `source=`. Version from `pkgver=`.
