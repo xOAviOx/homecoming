@@ -1,0 +1,182 @@
+# The curated seed list. Each project is one upstream codebase.
+#
+#   name      Repology project name (https://repology.org/project/<name>). Repology maps it
+#             to the package name in every distro.
+#   upstream  Git URL of the original project. Patches are tested against its default branch.
+#   subdir    Optional. Directory inside the upstream repo that matches the release tarball
+#             root, for repos that keep the source in a subdirectory.
+#   packages  Optional. { distro = ["name", ...] } replaces what Repology says for a distro.
+#   exclude   Optional. { distro = ["name", ...] } drops packages Repology maps here by mistake.
+#
+# Every entry is reviewed by a person: a wrong mapping poisons every result for that project.
+# The resolver ignores Fedora's mingw-* cross-build packages on its own; name one under
+# packages only if its patches really do belong to the upstream project.
+
+[[project]]
+name = "zlib"
+upstream = "https://github.com/madler/zlib.git"
+
+# Repology maps Fedora's zlib to the mingw cross-build only; name the real package.
+[project.packages]
+fedora = ["zlib"]
+
+[[project]]
+name = "libpng"
+upstream = "https://github.com/pnggroup/libpng.git"
+
+[[project]]
+name = "curl"
+upstream = "https://github.com/curl/curl.git"
+
+[[project]]
+name = "libxml2"
+upstream = "https://gitlab.gnome.org/GNOME/libxml2.git"
+
+[[project]]
+name = "libxslt"
+upstream = "https://gitlab.gnome.org/GNOME/libxslt.git"
+
+[[project]]
+name = "tiff"
+upstream = "https://gitlab.com/libtiff/libtiff.git"
+
+[[project]]
+name = "expat"
+upstream = "https://github.com/libexpat/libexpat.git"
+subdir = "expat"
+
+[[project]]
+name = "pcre2"
+upstream = "https://github.com/PCRE2Project/pcre2.git"
+
+[[project]]
+name = "libjpeg-turbo"
+upstream = "https://github.com/libjpeg-turbo/libjpeg-turbo.git"
+
+[[project]]
+name = "freetype"
+upstream = "https://gitlab.freedesktop.org/freetype/freetype.git"
+
+[[project]]
+name = "libarchive"
+upstream = "https://github.com/libarchive/libarchive.git"
+
+[[project]]
+name = "xz"
+upstream = "https://github.com/tukaani-project/xz.git"
+
+[[project]]
+name = "zstd"
+upstream = "https://github.com/facebook/zstd.git"
+
+[[project]]
+name = "bzip2"
+upstream = "https://sourceware.org/git/bzip2.git"
+
+[[project]]
+name = "libyaml"
+upstream = "https://github.com/yaml/libyaml.git"
+
+[[project]]
+name = "jq"
+upstream = "https://github.com/jqlang/jq.git"
+
+[[project]]
+name = "lz4"
+upstream = "https://github.com/lz4/lz4.git"
+
+[[project]]
+name = "c-ares"
+upstream = "https://github.com/c-ares/c-ares.git"
+
+[[project]]
+name = "nghttp2"
+upstream = "https://github.com/nghttp2/nghttp2.git"
+
+[[project]]
+name = "libssh2"
+upstream = "https://github.com/libssh2/libssh2.git"
+
+[[project]]
+name = "libuv"
+upstream = "https://github.com/libuv/libuv.git"
+
+[[project]]
+name = "jansson"
+upstream = "https://github.com/akheron/jansson.git"
+
+[[project]]
+name = "json-c"
+upstream = "https://github.com/json-c/json-c.git"
+
+[[project]]
+name = "libffi"
+upstream = "https://github.com/libffi/libffi.git"
+
+[[project]]
+name = "file"
+upstream = "https://github.com/file/file.git"
+
+[[project]]
+name = "gd"
+upstream = "https://github.com/libgd/libgd.git"
+
+[[project]]
+name = "snappy-compression"
+upstream = "https://github.com/google/snappy.git"
+
+[[project]]
+name = "libevent"
+upstream = "https://github.com/libevent/libevent.git"
+
+[[project]]
+name = "openjpeg"
+upstream = "https://github.com/uclouvain/openjpeg.git"
+
+[[project]]
+name = "lcms"
+upstream = "https://github.com/mm2/Little-CMS.git"
+
+[[project]]
+name = "libexif"
+upstream = "https://github.com/libexif/libexif.git"
+
+[[project]]
+name = "giflib"
+upstream = "https://git.code.sf.net/p/giflib/code"
+
+[[project]]
+name = "libsndfile"
+upstream = "https://github.com/libsndfile/libsndfile.git"
+
+[[project]]
+name = "rsync"
+upstream = "https://github.com/RsyncProject/rsync.git"
+
+[[project]]
+name = "tmux"
+upstream = "https://github.com/tmux/tmux.git"
+
+[[project]]
+name = "popt"
+upstream = "https://github.com/rpm-software-management/popt.git"
+
+[[project]]
+name = "leveldb"
+upstream = "https://github.com/google/leveldb.git"
+
+[[project]]
+name = "harfbuzz"
+upstream = "https://github.com/harfbuzz/harfbuzz.git"
+
+[[project]]
+name = "libwebp"
+upstream = "https://chromium.googlesource.com/webm/libwebp"
+
+[[project]]
+name = "openssl"
+upstream = "https://github.com/openssl/openssl.git"
+
+# openssl-compat builds the 1.1 line; its patches are noise against the 3.x tree we verify.
+[project.exclude]
+gentoo = ["dev-libs/openssl-compat"]
