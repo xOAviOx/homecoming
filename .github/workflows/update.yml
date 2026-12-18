@@ -1,0 +1,44 @@
+# The weekly pipeline: fetch, group, verify, rank, publish the site.
+# GitHub disables scheduled workflows after 60 days without repository activity; this one
+# can also be started by hand from the Actions tab.
+name: update
+
+on:
+  schedule:
+    - cron: "17 4 * * 1" # Mondays 04:17 UTC, off the hour to be gentle on mirrors
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      # The cache carries the shallow checkouts and the database between runs, so a week
+      # with no changes downloads almost nothing.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .cache
+            data
+          key: homecoming-${{ github.run_id }}
+          restore-keys: homecoming-
+      - run: uv sync
+      - run: uv run homecoming run
+        env:
+          HOMECOMING_CONTACT_URL: ${{ github.server_url }}/${{ github.repository }}
+      - run: uv run homecoming publish
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
