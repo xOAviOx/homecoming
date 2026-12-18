@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Homecoming{% endblock %}</title>
+<link rel="stylesheet" href="{{ root }}style.css">
+</head>
+<body>
+<header class="site">
+  <a class="brand" href="{{ root }}index.html">Homecoming</a>
+  <span class="tagline">Fixes that Linux distributions carry and upstream never received</span>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer class="site">
+  <p>
+    Every patch shown here belongs to its author and keeps the license of the project it changes.
+    Each one links to the distribution it was read from: Debian, Fedora, Alpine and Gentoo.
+    Package names are matched with <a href="https://repology.org/">Repology</a>.
+  </p>
+  <p>
+    Homecoming compares patches by text. It does not judge whether a change is correct, and it
+    never opens pull requests. Read a patch and test it before you send it anywhere.
+  </p>
+  <p>Generated {{ generated_at }}. Raw data: <a href="{{ root }}data.json">data.json</a>.</p>
+</footer>
+</body>
+</html>

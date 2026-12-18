@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ group.title }} · {{ group.project }} · Homecoming{% endblock %}
+{% block content %}
+<p class="crumb"><a href="{{ root }}index.html">All changes</a> / {{ group.project }}</p>
+<h1>{{ group.title }}</h1>
+
+<dl class="facts">
+  <dt>Project</dt>
+  <dd><a href="{{ group.upstream_repo }}">{{ group.project }}</a></dd>
+  <dt>Upstream</dt>
+  <dd>
+    <span class="status {{ group.status }}">{{ status_labels[group.status] }}</span>
+    {% if group.upstream_head %}tested against commit <code>{{ group.upstream_head[:12] }}</code>{% endif %}
+  </dd>
+  <dt>Kind</dt>
+  <dd>{{ intent_labels[group.intent] }}</dd>
+  <dt>Carried by</dt>
+  <dd>{{ group.n_distros }} {{ "distribution" if group.n_distros == 1 else "distributions" }}, {{ group.n_patches }} {{ "patch file" if group.n_patches == 1 else "patch files" }}</dd>
+  <dt>Score</dt>
+  <dd>
+    {{ group.score }}
+    {% if group.reasons %}
+    <ul class="reasons">
+      {% for reason in group.reasons %}<li>{{ reason }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </dd>
+</dl>
+
+<h2>Who carries it</h2>
+<table class="members">
+  <thead>
+    <tr><th>Distribution</th><th>Package</th><th>Patch file</th><th>Author</th><th>Sent upstream?</th><th>Against upstream</th></tr>
+  </thead>
+  <tbody>
+  {% for member in group.members %}
+    <tr>
+      <td>{{ member.distro_label }}</td>
+      <td>{% if member.package_url %}<a href="{{ member.package_url }}">{{ member.package }}</a>{% else %}{{ member.package }}{% endif %} {{ member.version }}</td>
+      <td>{% if member.source_url %}<a href="{{ member.source_url }}">{{ member.filename }}</a>{% else %}{{ member.filename }}{% endif %}</td>
+      <td>{{ member.author or "not stated" }}</td>
+      <td>{{ member.forwarded }}</td>
+      <td><span class="status {{ member.status }}">{{ status_labels[member.status] }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if group.related %}
+<h2>Overlapping changes</h2>
+<p class="note">One of these contains the other. They are listed separately because they are not the same change.</p>
+<ul>
+  {% for link in group.related %}<li><a href="{{ root }}{{ link.url }}">{{ link.title }}</a></li>{% endfor %}
+</ul>
+{% endif %}
+
+<h2>The patch</h2>
+<p class="note">
+  Shown as one distribution ships it. To prepare a contribution, run
+  <code>homecoming draft {{ group.project }} {{ group.key }}</code>, then read, test and submit it yourself.
+</p>
+<pre class="diff">{{ diff }}</pre>
+{% if diff_cut %}<p class="note">The patch is long and was cut here. Follow a link in the table above for the whole file.</p>{% endif %}
+{% endblock %}

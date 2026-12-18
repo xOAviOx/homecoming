@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="intro">
+  <h1>Fixes that never made it home</h1>
+  <p>
+    Linux distributions fix bugs in the software they package. Many of those fixes stay in the
+    distribution as patch files and never reach the original project. This page lists them.
+    When several unrelated distributions made the same change on their own, the bug is very
+    likely real, and upstream very likely does not know.
+  </p>
+</section>
+
+<section class="numbers">
+  <div><strong>{{ summary.projects }}</strong><span>projects</span></div>
+  <div><strong>{{ summary.patches }}</strong><span>distro patches read</span></div>
+  <div><strong>{{ summary.candidates }}</strong><span>likely fixes missing upstream</span></div>
+  <div><strong>{{ summary.shared_candidates }}</strong><span>of those made by 2+ distributions</span></div>
+  <div><strong>{{ summary.already_upstream }}</strong><span>patches distros can drop</span></div>
+</section>
+
+<form class="filters" id="filters">
+  <label>Show
+    <select name="view">
+      <option value="candidate">Likely fixes missing upstream</option>
+      <option value="upstream">Already upstream (distros can drop these)</option>
+      <option value="other">Distro-specific, build setup, taken from upstream</option>
+      <option value="">Everything</option>
+    </select>
+  </label>
+  <label>Project
+    <select name="project">
+      <option value="">All projects</option>
+      {% for project in projects %}
+      <option value="{{ project }}">{{ project }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="check"><input type="checkbox" name="shared"> Made by 2+ distributions</label>
+  <span class="count" id="count"></span>
+</form>
+<noscript><p class="note">Filters need JavaScript. Without it, every group is listed.</p></noscript>
+
+<table class="groups" id="groups">
+  <thead>
+    <tr><th class="num">Score</th><th>Project</th><th>Change</th><th>Carried by</th><th>Upstream</th></tr>
+  </thead>
+  <tbody>
+  {% for group in groups %}
+    <tr data-view="{{ group.view }}" data-project="{{ group.project }}" data-families="{{ group.n_families }}">
+      <td class="num">{{ group.score }}</td>
+      <td>{{ group.project }}</td>
+      <td><a href="{{ group.url }}">{{ group.title }}</a></td>
+      <td>{% for distro in group.distros %}<span class="tag">{{ distro }}</span>{% endfor %}</td>
+      <td><span class="status {{ group.status }}">{{ status_labels[group.status] }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="note" id="empty" hidden>Nothing matches these filters.</p>
+<script src="app.js"></script>
+{% endblock %}
